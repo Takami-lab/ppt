@@ -15,7 +15,6 @@ This repository contains
 |---|---|
 | `ppt/` | PPT itself: skeleton preprocessing, the temporal coordinate, the 16 frame positions, the weight network and its training |
 | `models/<dataset>/ppt_s<seed>.pt` | the six trained weight networks used in the paper (Gym99 and Diving48, training seeds 20261121–20261123) |
-| `tables/` | scripts that recompute the reported tables from the released predictions |
 | `data/gym99_val_subsets.csv` | the 8,175 Gym99 validation trials with apparatus and broadcast overlap (Supplementary Table S3) |
 | `SHA256SUMS` | sha256 of every released file, including the files inside the release attachments |
 
@@ -23,7 +22,7 @@ and two attachments of the GitHub release (stored zip files):
 
 | File | Size | Content |
 |---|---|---|
-| `ppt_predictions.zip` | 191 MB | classifier predictions (`trial_id`, `youtube_id`, `y_true`, `y_pred`) of every configuration in the recomputed tables |
+| `ppt_predictions.zip` | 191 MB | classifier predictions (`trial_id`, `youtube_id`, `y_true`, `y_pred`) of every configuration in the reported tables |
 | `ppt_positions.zip` | 29 MB | the 16 frame positions of PPT (three seeds) and PPT without weights for every Gym99 and Diving48 trial |
 
 ## Installation
@@ -38,8 +37,7 @@ PPT runs on the CPU; the CPU build of PyTorch is enough
 (`pip install torch --index-url https://download.pytorch.org/whl/cpu` before the line above). The results in the paper
 were produced with Python 3.12.3, NumPy 2.2.6, SciPy 1.18.1 and PyTorch 2.5.1. With Python 3.12.3, NumPy 2.5.5,
 SciPy 1.18.1 and PyTorch 2.15.0 (CPU) the released models give the released positions exactly (checked on the Gym99
-validation and Diving48 test trials). The table scripts need
-NumPy only.
+validation and Diving48 test trials).
 
 ## Frame positions from a skeleton
 
@@ -80,29 +78,14 @@ the paper, the released code reproduces the released models bit for bit with the
 train slightly different models: with PyTorch 2.15.0 the final training loss of the same run was 0.40309 instead of
 0.40137.
 
-## Recomputing the tables
+## Predictions of the paper
 
 Download `ppt_predictions.zip` from the release, check it and unpack it:
 
 ```bash
 sha256sum -c --ignore-missing SHA256SUMS
 python -c "import zipfile; zipfile.ZipFile('ppt_predictions.zip').extractall('.')"
-python tables/table1.py   --predictions predictions
-python tables/table3_4_5.py --predictions predictions
-python tables/table_s3_s4.py --predictions predictions
 ```
-
-| Script | Tables |
-|---|---|
-| `tables/table1.py` | Table 1 and Supplementary Table S2; also the intervals behind the \* / † marks of Table 1 and PPT − U of each trained PPT model (Supplementary Section S2) |
-| `tables/table3_4_5.py` | Tables 3, 4 and 5 and Supplementary Table S8 (V-JEPA 2, Gym99); also the intervals behind the marks of Tables 4 and 5 |
-| `tables/table_s3_s4.py` | Supplementary Tables S3 and S4 |
-
-Each script prints the tables as Markdown and writes a JSON file of the full-precision values. Accuracy is the class-mean
-accuracy over the evaluation trials unless a table says otherwise. Intervals are 95 % percentile intervals of a paired
-cluster bootstrap that resamples source videos (10,000 draws, seed 20261112, draws lacking an evaluated class are
-discarded), as described in the paper; `tables/stats.py` implements it. Recomputed values equal the published ones to the
-printed precision.
 
 Prediction files are named `predictions/<dataset>/<encoder>__<configuration>.npz`, with encoders `vjepa2_vitl16`,
 `videomaev2_vitg_pt`, `resnet50_per_frame` and `tsm_r50_kinetics_seg16`. Configuration names follow the rows of the
@@ -138,8 +121,9 @@ Learned configurations have one file per training seed (`_s20261121` etc.). Gym9
 - Pose estimates and encoder features (large, derived from the videos); PPT positions are released instead.
 - Tables 2, 6, S5 and S6 and Figure 5 (they need the pose estimates), and Table S7 (synthetic time warps of the skeletons).
 - Table S9 (the predictions of the learned temporal classifiers are not released) and Table S10 (computational cost).
-- Code of the comparison samplers (KSC, NPMSE, FAR, MGSampler), feature extraction and classifier training; the
-  predictions are included, so their rows of Table 1 can be recomputed.
+- Code of the comparison samplers (KSC, NPMSE, FAR, MGSampler), feature extraction and classifier training; their
+  predictions are included.
+- Scripts that compute the tables from the predictions.
 
 ## Citation
 
