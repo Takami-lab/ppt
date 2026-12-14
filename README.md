@@ -16,7 +16,7 @@ This repository contains
 | `ppt/` | PPT itself: skeleton preprocessing, the temporal coordinate, the 16 frame positions, the weight network and its training |
 | `models/<dataset>/ppt_s<seed>.pt` | the six trained weight networks used in the paper (Gym99 and Diving48, training seeds 20261121–20261123) |
 | `tables/` | scripts that recompute the reported tables from the released predictions |
-| `data/gym99_val_subsets.csv` | the 8,175 Gym99 validation trials with apparatus and broadcast overlap (Supplementary Table S5) |
+| `data/gym99_val_subsets.csv` | the 8,175 Gym99 validation trials with apparatus and broadcast overlap (Supplementary Table S3) |
 | `SHA256SUMS` | sha256 of every released file, including the files inside the release attachments |
 
 and two attachments of the GitHub release (stored zip files):
@@ -24,7 +24,7 @@ and two attachments of the GitHub release (stored zip files):
 | File | Size | Content |
 |---|---|---|
 | `ppt_predictions.zip` | 191 MB | classifier predictions (`trial_id`, `youtube_id`, `y_true`, `y_pred`) of every configuration in the recomputed tables |
-| `ppt_positions.zip` | 29 MB | the 16 frame positions of PPT (three seeds) and PPT w/o weights for every Gym99 and Diving48 trial |
+| `ppt_positions.zip` | 29 MB | the 16 frame positions of PPT (three seeds) and PPT without weights for every Gym99 and Diving48 trial |
 
 ## Installation
 
@@ -53,7 +53,7 @@ import ppt
 
 model = ppt.load_model("models/gym99/ppt_s20261121.pt")       # or models/diving48/...
 x, uniform = ppt.ppt_positions(kp, sc, fps, duration, model)  # x: 16 positions in t/T, increasing, in [0, 1]
-x_no_weights, _ = ppt.ppt_positions(kp, sc, fps, duration)    # PPT w/o weights (posture path length only)
+x_no_weights, _ = ppt.ppt_positions(kp, sc, fps, duration)    # PPT without weights (posture path length only)
 seconds = x * duration                                       # times of the 16 frames to decode
 ```
 
@@ -88,15 +88,15 @@ Download `ppt_predictions.zip` from the release, check it and unpack it:
 sha256sum -c --ignore-missing SHA256SUMS
 python -c "import zipfile; zipfile.ZipFile('ppt_predictions.zip').extractall('.')"
 python tables/table1.py   --predictions predictions
-python tables/table3_4.py --predictions predictions
-python tables/table_s5_s6.py --predictions predictions
+python tables/table3_4_5.py --predictions predictions
+python tables/table_s3_s4.py --predictions predictions
 ```
 
 | Script | Tables |
 |---|---|
-| `tables/table1.py` | Table 1; Supplementary Tables S2, S3 and the class-mean accuracy part of S4 |
-| `tables/table3_4.py` | Tables 3 and 4; Supplementary Tables S9 and S10 (V-JEPA 2, Gym99) |
-| `tables/table_s5_s6.py` | Supplementary Tables S5 and S6, except the attentive-probe and MLP rows of S6 |
+| `tables/table1.py` | Table 1 and Supplementary Table S2; also the intervals behind the \* / † marks of Table 1 and PPT − U of each trained PPT model (Supplementary Section S2) |
+| `tables/table3_4_5.py` | Tables 3, 4 and 5 and Supplementary Table S8 (V-JEPA 2, Gym99); also the intervals behind the marks of Tables 4 and 5 |
+| `tables/table_s3_s4.py` | Supplementary Tables S3 and S4 |
 
 Each script prints the tables as Markdown and writes a JSON file of the full-precision values. Accuracy is the class-mean
 accuracy over the evaluation trials unless a table says otherwise. Intervals are 95 % percentile intervals of a paired
@@ -111,10 +111,10 @@ paper's tables:
 | Configuration | Row in the paper |
 |---|---|
 | `U`, `KSC`, `NPMSE`, `FAR`, `MGSampler-inverse`, `MGSampler-bins` | U, KSC, NPMSE, FAR, MGSampler (inverse), MGSampler (bins) |
-| `PPT`, `PPT-wo-weights` | PPT (ours), PPT w/o weights |
+| `PPT`, `PPT-wo-weights` | PPT (ours), PPT without weights |
 | `plus-weights`, `PPT-lambda<λ>`, `PPT-beta<β>` | + weights (λ = 0); PPT with another λ or β (Table 4) |
-| `clocktime-plus-weights`, `clocktime-plus-penalty`, `TW` | + weights / + penalty on clock time; TimewarpVAE (Table 3) |
-| prefix `mean__`; suffix `_N8`, `_N32` | temporal features averaged (Table S6); 8 or 32 frames (Table 4) |
+| `clocktime-plus-weights`, `clocktime-plus-penalty`, `TW` | + weights / + penalty on clock time (Table 3); TimewarpVAE (Table S8) |
+| prefix `mean__`; suffix `_N8`, `_N32` | temporal features averaged (Table S4); 8 or 32 frames (Table 5) |
 
 Learned configurations have one file per training seed (`_s20261121` etc.). Gym99 has 8,175 validation trials, Diving48
 1,970 test trials.
@@ -136,8 +136,8 @@ Learned configurations have one file per training seed (`_s20261121` etc.). Gym9
 
 - Videos of FineGym and Diving48 (distributed by their authors).
 - Pose estimates and encoder features (large, derived from the videos); PPT positions are released instead.
-- Tables 2, 5, S7 and S12 (they need the pose estimates).
-- Table S11 and the attentive-probe and MLP rows of Table S6 (their predictions are not released).
+- Tables 2, 6, S5 and S6 and Figure 5 (they need the pose estimates), and Table S7 (synthetic time warps of the skeletons).
+- Table S9 (the predictions of the learned temporal classifiers are not released) and Table S10 (computational cost).
 - Code of the comparison samplers (KSC, NPMSE, FAR, MGSampler), feature extraction and classifier training; the
   predictions are included, so their rows of Table 1 can be recomputed.
 
